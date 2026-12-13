@@ -1,0 +1,52 @@
+@using Shared.Contracts
+@model Case
+@{
+    var decided = Model.Status == nameof(RequestStatus.Approved) || Model.Status == nameof(RequestStatus.Rejected);
+}
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">@TempData["Message"]</div>
+}
+<div class="panel">
+    <h4>Request #@Model.RequestId <span class="badge bg-secondary">@Model.Status</span></h4>
+    <p class="mb-0">@Model.ItemName · Quantity @Model.Quantity · @Model.Region region · Farmer @Model.FarmerId</p>
+</div>
+<div class="panel table-responsive">
+    <h5>Supplier quotations</h5>
+    <table class="table mb-0">
+        <thead><tr><th>Supplier</th><th>Unit price</th><th>Total</th><th>Stock</th><th>Delivery days</th></tr></thead>
+        <tbody>
+        @foreach (var q in Model.Quotations)
+        {
+            <tr><td>@q.SupplierName</td><td>Rs @q.UnitPrice</td><td>Rs @q.TotalPrice</td><td>@q.StockQuantity</td><td>@q.DeliveryEstimateDays</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+<div class="panel">
+    <h5>Compliance checks</h5>
+    <ul class="list-group list-group-flush">
+        @foreach (var check in Model.Checks)
+        {
+            <li class="list-group-item">
+                <span>@(check.Passed ? "✅" : "❌")</span>
+                <strong>@check.Rule</strong>: @check.Notes
+            </li>
+        }
+    </ul>
+</div>
+<div class="panel">
+    <h5>Decision</h5>
+    @if (decided)
+    {
+        <p class="mb-0">@Model.Status. @Model.Comment</p>
+    }
+    else
+    {
+        <form asp-action="Decide" asp-route-id="@Model.RequestId" method="post">
+            <textarea name="comment" class="form-control mb-3" placeholder="Comment (required to reject)"></textarea>
+            <button name="decision" value="approve" class="btn btn-success">Approve</button>
+            <button name="decision" value="reject" class="btn btn-danger">Reject</button>
+        </form>
+    }
+</div>

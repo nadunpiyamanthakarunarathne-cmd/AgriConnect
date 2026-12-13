@@ -1,0 +1,33 @@
+@model Report
+<h3 class="mb-3">Compliance report</h3>
+<div class="panel">
+    <h5>Failed checks by rule</h5>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+    <table class="table mt-3 mb-0">
+        <thead><tr><th>Rule</th><th>Failed</th></tr></thead>
+        <tbody>@foreach (var r in Model.FailedByRule) { <tr><td>@r.Rule</td><td>@r.Count</td></tr> }</tbody>
+    </table>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel">
+            <h5>Approval rate by region</h5>
+            <table class="table mb-0">@foreach (var r in Model.ByRegion) { <tr><td>@r.Name</td><td>@r.Rate%</td></tr> }</table>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel">
+            <h5>Approval rate by officer</h5>
+            <table class="table mb-0">@foreach (var r in Model.ByOfficer) { <tr><td>@r.Name</td><td>@r.Rate%</td></tr> }</table>
+        </div>
+    </div>
+</div>
+<script>
+    const failed = @Json.Serialize(Model.FailedByRule);
+    new Chart(document.getElementById('chart'), {
+        type: 'bar',
+        data: { labels: failed.map(x => x.rule),
+                datasets: [{ label: 'Failed checks', data: failed.map(x => x.count), backgroundColor: '#6a1b9a' }] },
+        options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+</script>
