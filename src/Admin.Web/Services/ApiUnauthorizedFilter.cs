@@ -1,0 +1,18 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+
+namespace AgriConnect.Admin.Web.Services;
+
+/// <summary>If the API says the token expired, sign the user out and go to the login page.</summary>
+public class ApiUnauthorizedFilter : IAsyncExceptionFilter
+{
+    public async Task OnExceptionAsync(ExceptionContext context)
+    {
+        if (context.Exception is not ApiUnauthorizedException) return;
+        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        context.Result = new RedirectToActionResult("Login", "Account", null);
+        context.ExceptionHandled = true;
+    }
+}

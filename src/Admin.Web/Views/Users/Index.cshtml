@@ -1,0 +1,66 @@
+@model UsersViewModel
+@{ ViewData["Title"] = "Users"; }
+<h3 class="mb-3">User accounts</h3>
+@if (Model.Message is not null) { <div class="alert alert-success">@Model.Message</div> }
+@if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><input name="search" value="@Model.Search" class="form-control" placeholder="Search name, email, region" /></div>
+  <div class="col-md-2">
+    <select name="role" class="form-select">
+      <option value="">All roles</option>
+      @foreach (var r in new[] { UserRole.Farmer, UserRole.Supplier, UserRole.Officer })
+      { <option value="@r" selected="@(Model.Role == r)">@r</option> }
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="status" class="form-select">
+      <option value="">Any status</option>
+      @foreach (var s in Enum.GetValues<AccountStatus>())
+      { <option value="@s" selected="@(Model.Status == s)">@s</option> }
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-success">Filter</button></div>
+</form>
+
+@if (Model.Result is null) { <div class="alert alert-warning">Could not load users.</div> }
+else
+{
+  <table class="table table-hover bg-white shadow-sm">
+    <thead class="table-light"><tr><th>Name</th><th>Role</th><th>Email</th><th>Region</th><th>Status</th><th>Registered</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var u in Model.Result.Items)
+    {
+      <tr>
+        <td>@u.FullName</td><td>@u.Role</td><td>@u.Email</td><td>@u.Region</td>
+        <td>
+          <span class="badge @(u.Status == AccountStatus.Active ? "bg-success" : "bg-danger")">@u.Status</span>
+          @if (u.SuspensionReason is not null) { <div class="small text-muted">@u.SuspensionReason</div> }
+        </td>
+        <td>@u.RegisteredAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+        <td>
+          @if (u.Status == AccountStatus.Active)
+          {
+            <form asp-action="ChangeStatus" method="post" class="d-flex gap-1" onsubmit="return confirm('Suspend this account?');">
+              <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+              <input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="status" value="Suspended" />
+              <input name="reason" class="form-control form-control-sm" placeholder="Reason (required)" required />
+              <button class="btn btn-sm btn-outline-danger">Suspend</button>
+            </form>
+          }
+          else
+          {
+            <form asp-action="ChangeStatus" method="post" onsubmit="return confirm('Re-activate this account?');">
+              <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+              <input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="status" value="Active" />
+              <button class="btn btn-sm btn-outline-success">Activate</button>
+            </form>
+          }
+        </td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  @if (!Model.Result.Items.Any()) { <div class="empty-state">No users match your filters.</div> }
+  <partial name="_Pager" model="@((Model.Result.Page, Model.Result.TotalPages))" />
+}

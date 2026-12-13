@@ -1,0 +1,38 @@
+@model TransactionsViewModel
+@{ ViewData["Title"] = "Transactions"; }
+<h3 class="mb-3">Transactions &amp; platform activity</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-2">
+    <select name="eventType" class="form-select">
+      <option value="">All event types</option>
+      @foreach (var t in EventTypes.All) { <option value="@t" selected="@(Model.EventType == t)">@t</option> }
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="source" class="form-select">
+      <option value="">All services</option>
+      @foreach (var s in new[] { "FarmerService", "SupplierService", "OfficerService" })
+      { <option value="@s" selected="@(Model.Source == s)">@s</option> }
+    </select>
+  </div>
+  <div class="col-md-2"><input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" title="From date" /></div>
+  <div class="col-md-2"><input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" title="To date" /></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-success">Filter</button><a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+</form>
+@if (Model.Result is null) { <div class="alert alert-warning">Could not load transactions.</div> }
+else
+{
+  <table class="table table-sm table-hover bg-white shadow-sm">
+    <thead class="table-light"><tr><th>Time</th><th>Event</th><th>Source</th><th>Actor</th><th>Entity</th><th class="text-end">Amount (LKR)</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Result.Items)
+    {
+      <tr><td>@e.OccurredAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@e.EventType</td><td>@e.SourceService</td>
+          <td>@e.ActorUserId</td><td>@e.EntityId</td><td class="text-end">@(e.Amount?.ToString("N0"))</td></tr>
+    }
+    </tbody>
+  </table>
+  @if (!Model.Result.Items.Any()) { <div class="empty-state">No events match your filters.</div> }
+  <p class="text-muted small">@Model.Result.Total events</p>
+  <partial name="_Pager" model="@((Model.Result.Page, Model.Result.TotalPages))" />
+}

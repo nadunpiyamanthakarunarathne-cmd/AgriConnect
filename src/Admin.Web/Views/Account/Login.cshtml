@@ -1,0 +1,18 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Login"; }
+<div class="row justify-content-center mt-5">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="mb-1">AgriConnect</h4>
+        <p class="text-muted">Administrator sign-in</p>
+        <form asp-action="Login" method="post">
+          <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+          <div class="mb-3"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control" autofocus /></div>
+          <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /></div>
+          <button class="btn btn-success w-100" type="submit">Sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

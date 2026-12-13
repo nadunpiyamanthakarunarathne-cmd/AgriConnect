@@ -1,0 +1,13 @@
+@model (int Page, int TotalPages)
+@if (Model.TotalPages > 1)
+{
+  <nav><ul class="pagination">
+    @for (var p = 1; p <= Model.TotalPages; p++)
+    {
+      var query = new Dictionary<string, string?>(Context.Request.Query.ToDictionary(k => k.Key, k => (string?)k.Value.ToString())) { ["page"] = p.ToString() };
+      <li class="page-item @(p == Model.Page ? "active" : "")">
+        <a class="page-link" href="@(Context.Request.Path + "?" + string.Join("&", query.Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value ?? "")}")))">@p</a>
+      </li>
+    }
+  </ul></nav>
+}

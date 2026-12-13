@@ -1,0 +1,59 @@
+@using System.Text.Json
+@model AnalyticsSummaryDto
+@{ ViewData["Title"] = "Dashboard"; }
+@if (Model is null)
+{
+  <div class="alert alert-warning">Analytics are not available right now.</div>
+  return;
+}
+<h3 class="mb-1">Dashboard</h3>
+<p class="text-muted">Platform overview - users, requests, orders and activity at a glance</p>
+<div class="row g-3 mb-4">
+  @{
+    var cards = new (string Label, string Value)[] {
+      ("Total users", Model.TotalUsers.ToString()),
+      ("Suspended accounts", Model.SuspendedUsers.ToString()),
+      ("Supply requests", Model.TotalRequests.ToString()),
+      ("Approval rate", Model.ApprovalRate.ToString("P0")),
+      ("Orders confirmed", Model.OrdersConfirmed.ToString()),
+      ("Order value (LKR)", Model.TotalOrderValue.ToString("N0")),
+      ("Quotations", Model.QuotationsCreated.ToString()),
+      ("Crop listings", Model.CropListings.ToString())
+    };
+  }
+  @foreach (var c in cards)
+  {
+    <div class="col-6 col-md-3"><div class="card card-stat shadow-sm"><div class="card-body">
+      <div class="label">@c.Label</div><div class="value">@c.Value</div></div></div></div>
+  }
+</div>
+<div class="row g-3">
+  <div class="col-md-7"><div class="card shadow-sm"><div class="card-body"><h6>Platform activity - last 7 days</h6><canvas id="perDay"></canvas></div></div></div>
+  <div class="col-md-5"><div class="card shadow-sm"><div class="card-body"><h6>Users by role</h6><canvas id="byRole"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body"><h6>Events by type</h6><canvas id="byType"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body"><h6>Users by region</h6><canvas id="byRegion"></canvas></div></div></div>
+</div>
+<p class="text-muted small mt-3">Generated @Model.GeneratedAt.ToLocalTime().ToString("g")</p>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const perDay = @Html.Raw(JsonSerializer.Serialize(Model.EventsPerDay));
+  const byRole = @Html.Raw(JsonSerializer.Serialize(Model.UsersByRole));
+  const byType = @Html.Raw(JsonSerializer.Serialize(Model.EventsByType));
+  const byRegion = @Html.Raw(JsonSerializer.Serialize(Model.UsersByRegion));
+  const green = '#2e7d32', palette = ['#2e7d32','#f9a825','#1565c0','#6a1b9a','#c62828','#00838f','#ef6c00','#5d4037'];
+
+  new Chart(document.getElementById('perDay'), { type: 'line',
+    data: { labels: perDay.map(d => d.Date), datasets: [{ label: 'Events', data: perDay.map(d => d.Count), borderColor: green, backgroundColor: 'rgba(46,125,50,.15)', fill: true, tension: .3 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  new Chart(document.getElementById('byRole'), { type: 'doughnut',
+    data: { labels: Object.keys(byRole), datasets: [{ data: Object.values(byRole), backgroundColor: palette }] } });
+  new Chart(document.getElementById('byType'), { type: 'bar',
+    data: { labels: Object.keys(byType), datasets: [{ data: Object.values(byType), backgroundColor: green }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
+  new Chart(document.getElementById('byRegion'), { type: 'bar',
+    data: { labels: Object.keys(byRegion), datasets: [{ data: Object.values(byRegion), backgroundColor: '#1565c0' }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+</script>
+}
