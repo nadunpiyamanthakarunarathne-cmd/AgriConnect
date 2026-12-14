@@ -26,8 +26,8 @@ public static class Seeder
 
     private static async Task AddDemoDataAsync(OfficerDbContext db, IComplianceService rules)
     {
-        var north = NewOfficer("Nimal Perera", "north@agri.lk", "North", "Crop Production");
-        var south = NewOfficer("Fathima Rizna", "south@agri.lk", "South", "Farm Inputs");
+        var north = NewOfficer("Kasun Fernando", "kasun@agri.lk", "Anuradhapura", "Crop Production");
+        var south = NewOfficer("Zahra Nazeer", "zahra@agri.lk", "Kandy", "Farm Inputs");
         db.Officers.AddRange(north, south);
         await db.SaveChangesAsync();
 
@@ -49,7 +49,10 @@ public static class Seeder
 
     private static Officer NewOfficer(string name, string email, string region, string department) => new()
     {
-        FullName = name, Email = email, Region = region, Department = department,
+        FullName = name,
+        Email = email,
+        Region = region,
+        Department = department,
         PasswordHash = BCrypt.Net.BCrypt.HashPassword("Officer@123")
     };
 
@@ -58,13 +61,23 @@ public static class Seeder
     {
         var c = new VerificationCase
         {
-            RequestId = requestId.ToString(), FarmerId = "1", ItemName = item, Quantity = quantity,
-            Region = officer.Region, AssignedOfficerId = officer.Id, Status = status
+            RequestId = requestId.ToString(),
+            FarmerId = "1",
+            ItemName = item,
+            Quantity = quantity,
+            Region = officer.Region,
+            AssignedOfficerId = officer.Id,
+            Status = status
         };
         c.Quotations.Add(new CaseQuotation
         {
-            QuotationId = requestId.ToString(), SupplierId = "1", SupplierName = "Green Agro Supplies",
-            UnitPrice = price, TotalPrice = price * quantity, StockQuantity = 1000, DeliveryEstimateDays = 3
+            QuotationId = requestId.ToString(),
+            SupplierId = "1",
+            SupplierName = "Green Agro Supplies",
+            UnitPrice = price,
+            TotalPrice = price * quantity,
+            StockQuantity = 1000,
+            DeliveryEstimateDays = 3
         });
         c.Checks = rules.Evaluate(c);
         if (c.IsDecided)
