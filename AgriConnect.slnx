@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Officer.Web/Officer.Web.csproj" />
+  <Project Path="OfficerService.Tests/OfficerService.Tests.csproj" Id="1fc181e7-de99-4b16-980c-7fa394c92800" />
   <Project Path="OfficerService/OfficerService.csproj" />
   <Project Path="Shared.Contracts/Shared.Contracts.csproj" />
 </Solution>
