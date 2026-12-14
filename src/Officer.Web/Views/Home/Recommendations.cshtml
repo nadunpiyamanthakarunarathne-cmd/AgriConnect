@@ -1,0 +1,23 @@
+@model List<RecommendationItem>
+<h3 class="mb-3">Recommendations</h3>
+<div class="row">
+    <div class="col-md-5">
+        <form class="panel" asp-action="Recommend" method="post">
+            <h5>New advice</h5>
+            <input name="title" class="form-control mb-3" placeholder="Title" required />
+            <textarea name="advice" class="form-control mb-3" rows="4" placeholder="Advice" required></textarea>
+            <input name="farmerId" class="form-control mb-3" placeholder="Farmer ID (empty = all farmers)" />
+            <button class="btn btn-success">Save</button>
+        </form>
+    </div>
+    <div class="col-md-7">
+        @foreach (var item in Model)
+        {
+            <div class="panel">
+                <h5>@item.Title</h5>
+                <p>@item.Advice</p>
+                <small class="text-muted">@(item.FarmerId == null ? "All farmers" : $"Farmer {item.FarmerId}") · @item.CreatedAt.ToString("dd MMM yyyy")</small>
+            </div>
+        }
+    </div>
+</div>

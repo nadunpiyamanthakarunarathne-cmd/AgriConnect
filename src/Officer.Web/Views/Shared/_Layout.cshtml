@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriConnect Officer</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand navbar-dark topbar">
+        <div class="container">
+            <span class="navbar-brand fw-bold">🌾 AgriConnect Officer</span>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="navbar-nav me-auto flex-wrap">
+                    <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Pending">Pending</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Decided">Decided</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Recommendations">Advice</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Report">Report</a>
+                </div>
+                <span class="text-white me-3">@User.Identity.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn btn-sm btn-outline-light">Logout</button>
+                </form>
+            }
+        </div>
+    </nav>
+    <main class="container py-4">
+        @RenderBody()
+    </main>
+</body>
+</html>

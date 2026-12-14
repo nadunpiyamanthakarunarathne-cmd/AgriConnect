@@ -1,0 +1,27 @@
+@url = http://localhost:5003
+
+### 1. Login (copy the token from the reply)
+POST {{url}}/api/officers/login
+Content-Type: application/json
+
+{ "username": "north@agri.lk", "password": "Officer@123" }
+
+### 2. Pretend to be the Supplier service
+POST {{url}}/internal/quotations
+Content-Type: application/json
+X-Service-Key: agriconnect-internal-service-key
+
+{ "quotationId": "1", "requestId": "101", "supplierId": "1", "supplierName": "Lanka Fertiliser",
+  "unitPrice": 255, "totalPrice": 25500, "stockQuantity": 500, "deliveryEstimateDays": 2,
+  "itemName": "Urea", "requestedQuantity": 100, "farmerId": "1", "region": "North" }
+
+### 3. Pending cases (paste your token after Bearer)
+GET {{url}}/api/verifications/pending
+Authorization: Bearer PASTE_TOKEN_HERE
+
+### 4. Approve (run twice: the second time gives 409)
+POST {{url}}/api/verifications/101/approve
+Authorization: Bearer PASTE_TOKEN_HERE
+Content-Type: application/json
+
+{ "comment": "Checked and approved" }
