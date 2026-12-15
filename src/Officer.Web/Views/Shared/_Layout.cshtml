@@ -31,5 +31,11 @@
     <main class="container py-4">
         @RenderBody()
     </main>
+    <script>
+        document.querySelectorAll('.navbar-nav .nav-link').forEach(a => {
+            if ((a.getAttribute('href') || '').toLowerCase() === location.pathname.toLowerCase())
+                a.classList.add('active');
+        });
+    </script>
 </body>
 </html>

@@ -9,3 +9,17 @@ body { background: #f4f7f4; }
 .stat.failed { border-color: #6a1b9a; }
 .login-box { max-width: 380px; margin: 3rem auto; }
 .chart-box { max-width: 560px; margin: auto; }
+/* liquid glass menu */
+.topbar .nav-link {
+    padding: .35rem .9rem !important;
+    border: 1px solid transparent;
+    border-radius: 999px;
+}
+
+    .topbar .nav-link.active {
+        color: #fff !important;
+        background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.10));
+        border-color: rgba(255,255,255,.5);
+        box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 4px 12px rgba(0,0,0,.25);
+        backdrop-filter: blur(10px);
+    }
